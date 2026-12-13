@@ -2,11 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { findClashes } = require('../src/findClashes');
 
-const at = (startHour, endHour) => ({
+const session = (start, end) => ({
   room: '301',
   day: 'Mon',
-  start: startHour * 60,
-  end: endHour * 60
+  start,
+  end
 });
 
 test('no sessions return an empty list', () => {
@@ -14,23 +14,28 @@ test('no sessions return an empty list', () => {
 });
 
 test('two overlapping sessions in the same room return exactly one pair', () => {
-  const a = at(9, 11);
-  const b = at(10, 12);
+  const a = session(540, 660);
+  const b = session(600, 720);
 
   assert.deepEqual(findClashes([a, b]), [[a, b]]);
 });
 
-test('back-to-back sessions from 09:00-10:00 and 10:00-11:00 do not clash', () => {
-  assert.deepEqual(findClashes([at(9, 10), at(10, 11)]), []);
+test('09:00-10:00 and 10:00-11:00 do not clash', () => {
+  const a = session(540, 600);
+  const b = session(600, 660);
+
+  assert.deepEqual(findClashes([a, b]), []);
 });
 
-test('each clashing pair appears once without its reverse', () => {
-  const a = at(9, 12);
-  const b = at(10, 13);
-  const c = at(11, 14);
+test('each clash appears once, without the reverse pair', () => {
+  const a = session(660, 840);
+  const b = session(540, 720);
+  const c = session(600, 780);
+
+  const sessions = Object.freeze([a, b, c]);
 
   assert.deepEqual(
-    findClashes([a, b, c]),
+    findClashes(sessions),
     [[a, b], [a, c], [b, c]]
   );
 });
